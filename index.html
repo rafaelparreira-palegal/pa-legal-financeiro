@@ -90,7 +90,7 @@
     'BQ':'Bruna Quiteiro','Outros':'Outros'
   }
   const PESSOAS=Object.values(INITIALS_MAP)
-  const CAT_DESPESA=['Salarios','IVA dos salarios','Retencoes/rendas','IVA 23%','Taxa/emolumento','Outro']
+  const CAT_DESPESA=['Salarios','IVA dos salarios','Retencoes/rendas','IVA 23%','Taxa/emolumento','Devolucao/nota de credito','Outro']
   const CAT_RECEITA=['Honorarios','Emolumentos',"IVA E.A.'s","Lucro E.A.'s","Retencoes E.A.'s",'Outro']
 
   // ════ PROMPTS IA ══════════════════════════════════════════════════
@@ -677,9 +677,11 @@ REGRAS OBRIGATORIAS:
     const [f,setF]=useState({...TX0})
     const [file,setFile]=useState(null)
     const [proofFile,setProofFile]=useState(null)
+    const [creditNoteFile,setCreditNoteFile]=useState(null)
     const [saving,setSaving]=useState(false)
     const [reading,setReading]=useState(false)
     const [readingProof,setReadingProof]=useState(false)
+    const isDevol=f.category==='Devolucao/nota de credito'
     const set=(k,v)=>setF(p=>({...p,[k]:v}))
     const {iva,semIva}=splitIva(f.amount,f.iva_perc)
 
@@ -716,7 +718,8 @@ REGRAS OBRIGATORIAS:
       setSaving(true)
       try{
         let file_url=null, file_name=null, proof_url=null, proof_name=null
-        if(file){const r=await uploadFile(file,f.doc_date||f.date,company.id,'docs');file_url=r.file_url;file_name=r.file_name}
+        const mainFile=isDevol?creditNoteFile:file
+        if(mainFile){const r=await uploadFile(mainFile,f.doc_date||f.date,company.id,'docs');file_url=r.file_url;file_name=r.file_name}
         if(proofFile){const r=await uploadFile(proofFile,f.date,company.id,'comprovativos');proof_url=r.file_url;proof_name=r.file_name}
         const{error}=await sb.from('transactions').insert({company_id:company.id,type:f.type,person_name:f.person||null,category:f.category||null,amount:parseFloat(f.amount),iva_amount:iva,iva_perc:parseFloat(f.iva_perc),date:f.date,doc_date:f.doc_date||null,invoice_number:f.invoice_number||null,description:f.description,file_url,file_name,payment_proof_url:proof_url,payment_proof_name:proof_name,status:'Pendente',created_by:profile.id})
         if(error)throw error
@@ -744,11 +747,15 @@ REGRAS OBRIGATORIAS:
         </div>
         <div style=${{marginBottom:16}}><label class="form-label">Descricao *</label><input class="form-input" placeholder="Ex: Aluguer escritorio marco 2026" value=${f.description} onInput=${e=>set('description',e.target.value)} /></div>
 
+        ${isDevol&&html`<div style=${{marginBottom:16}}>
+          <label class="form-label">Nota de credito</label>
+          <${UploadField} file=${creditNoteFile} setFile=${setCreditNoteFile} date=${f.doc_date||f.date} label="Nota de credito (PDF ou imagem)" />
+        </div>`}
         <div class="form-row" style=${{gridTemplateColumns:'1fr 1fr',marginBottom:20}}>
           <div>
-            <label class="form-label">Documento / Fatura</label>
-            <${UploadField} file=${file} setFile=${setFile} date=${f.doc_date||f.date} label="Fatura ou recibo" />
-            ${file&&html`<button class="btn-ai" style=${{marginTop:8}} onClick=${lerDespesa} disabled=${reading}>${reading?'A ler...':'✨ Ler documento'}</button>`}
+            <label class="form-label">${isDevol?'Documento adicional':'Documento / Fatura'}</label>
+            <${UploadField} file=${file} setFile=${setFile} date=${f.doc_date||f.date} label=${isDevol?'Documento adicional':'Fatura ou recibo'} />
+            ${file&&!isDevol&&html`<button class="btn-ai" style=${{marginTop:8}} onClick=${lerDespesa} disabled=${reading}>${reading?'A ler...':'✨ Ler documento'}</button>`}
           </div>
           <div>
             <label class="form-label">Comprovativo de pagamento</label>
@@ -758,7 +765,7 @@ REGRAS OBRIGATORIAS:
         </div>
 
         <div style=${{display:'flex',gap:12,justifyContent:'flex-end',paddingTop:8,borderTop:'1px solid #f0f0f0'}}>
-          <button class="btn-secondary" onClick=${()=>{setF({...TX0});setFile(null);setProofFile(null)}}>Limpar</button>
+          <button class="btn-secondary" onClick=${()=>{setF({...TX0});setFile(null);setProofFile(null);setCreditNoteFile(null)}}>Limpar</button>
           <button class="btn-primary" onClick=${guardar} disabled=${saving}>${saving?'A guardar...':'Guardar →'}</button>
         </div>
       </div>
