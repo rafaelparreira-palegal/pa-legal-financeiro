@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>P&A Legal · Controlo Financeiro</title>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:'Barlow',sans-serif;background:#f5f5f3}
+    ::-webkit-scrollbar{width:4px}::-webkit-scrollbar-thumb{background:#254467;border-radius:4px}
+    .nav-item{display:flex;align-items:center;gap:12px;padding:11px 20px;cursor:pointer;border-radius:8px;margin:1px 10px;transition:all .18s;color:rgba(255,255,255,.55);font-size:13.5px;font-weight:500}
+    .nav-item:hover{background:rgba(243,211,153,.1);color:#f3d399}
+    .nav-item.active{background:rgba(243,211,153,.15);color:#f3d399}
+    .nav-section{font-size:9px;font-weight:700;letter-spacing:2px;color:rgba(255,255,255,.2);padding:14px 20px 4px;text-transform:uppercase}
+    .kpi{background:white;border-radius:12px;padding:22px;border:1px solid #ebebeb;transition:transform .18s,box-shadow .18s}
+    .kpi:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(22,46,72,.07)}
+    .kpi.dark{background:#162e48}
+    .btn-primary{background:#f3d399;color:#162e48;border:none;padding:11px 24px;border-radius:8px;font-family:'Barlow',sans-serif;font-weight:700;font-size:14px;cursor:pointer;transition:background .18s}
+    .btn-primary:hover{background:#d4a843}.btn-primary:disabled{opacity:.5;cursor:not-allowed}
+    .btn-secondary{background:transparent;color:#585858;border:1.5px solid #d1d1d1;padding:10px 18px;border-radius:8px;font-family:'Barlow',sans-serif;font-weight:600;font-size:13px;cursor:pointer;transition:all .18s}
+    .btn-secondary:hover{border-color:#162e48;color:#162e48}
+    .btn-ai{background:#7b1fa2;color:white;border:none;padding:9px 18px;border-radius:8px;font-family:'Barlow',sans-serif;font-weight:700;font-size:13px;cursor:pointer;transition:background .18s;display:flex;align-items:center;gap:7px}
+    .btn-ai:hover{background:#6a1b9a}.btn-ai:disabled{opacity:.5;cursor:not-allowed}
+    .btn-success{background:#27ae60;color:white;border:none;padding:7px 13px;border-radius:7px;font-family:'Barlow',sans-serif;font-weight:700;font-size:12px;cursor:pointer;white-space:nowrap}
+    .btn-success:hover{background:#219a52}
+    .btn-danger{background:#c0392b;color:white;border:none;padding:7px 10px;border-radius:7px;font-family:'Barlow',sans-serif;font-weight:700;font-size:12px;cursor:pointer}
+    .btn-danger:hover{background:#a93226}
+    .btn-edit{background:#254467;color:white;border:none;padding:7px 10px;border-radius:7px;font-family:'Barlow',sans-serif;font-weight:700;font-size:12px;cursor:pointer}
+    .btn-edit:hover{background:#162e48}
+    .form-row{display:grid;gap:16px;margin-bottom:16px}
+    .form-input{width:100%;padding:10px 13px;border:1.5px solid #d1d1d1;border-radius:8px;font-family:'Barlow',sans-serif;font-size:14px;color:#162e48;outline:none;transition:border-color .18s}
+    .form-input:focus{border-color:#254467}
+    .form-select{width:100%;padding:10px 13px;border:1.5px solid #d1d1d1;border-radius:8px;font-family:'Barlow',sans-serif;font-size:14px;color:#162e48;outline:none;background:white;cursor:pointer}
+    .form-label{font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:#585858;display:block;margin-bottom:6px}
+    .tipo-btn{flex:1;padding:10px;border:2px solid #d1d1d1;background:white;border-radius:8px;font-family:'Barlow',sans-serif;font-weight:700;font-size:13px;cursor:pointer;transition:all .18s;color:#585858}
+    .tipo-btn.receita{border-color:#27ae60;background:#f0fff4;color:#27ae60}
+    .tipo-btn.despesa{border-color:#c0392b;background:#fff5f5;color:#c0392b}
+    .th{display:grid;padding:10px 20px;background:#f5f5f3}
+    .tr{display:grid;padding:13px 20px;border-bottom:1px solid #f0f0f0;transition:background .12s;align-items:center}
+    .tr:hover{background:#fafaf8}.tr:last-child{border-bottom:none}
+    .badge{display:inline-flex;align-items:center;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:700;letter-spacing:.4px}
+    .badge-pago,.badge-recebida,.badge-recebido{background:#e8f5e9;color:#27ae60}
+    .badge-pendente{background:#fff8e1;color:#f39c12}
+    .badge-receita{background:#e3f2fd;color:#1976d2}
+    .badge-despesa{background:#fce4ec;color:#c0392b}
+    .badge-emitida,.badge-fatura{background:#ede7f6;color:#7b1fa2}
+    .drop-zone{border:2px dashed #d1d1d1;border-radius:10px;padding:24px;text-align:center;cursor:pointer;transition:all .18s}
+    .drop-zone:hover,.drop-zone.over{border-color:#254467;background:rgba(37,68,103,.03)}
+    .drop-zone.has-file{border-color:#27ae60;background:#f0fff4}
+    .filter-pill{padding:6px 14px;border-radius:20px;border:1.5px solid #d1d1d1;background:white;font-family:'Barlow',sans-serif;font-size:13px;font-weight:600;cursor:pointer;color:#585858;transition:all .18s}
+    .filter-pill.active{border-color:#162e48;background:#162e48;color:white}
+    .period-btn{padding:7px 14px;border-radius:8px;border:1.5px solid #d1d1d1;background:white;font-family:'Barlow',sans-serif;font-size:13px;font-weight:600;cursor:pointer;color:#585858;transition:all .18s}
+    .period-btn.active{border-color:#162e48;background:#162e48;color:white}
+    .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;z-index:1000;padding:20px}
+    .modal{background:white;border-radius:16px;padding:28px;width:100%;max-width:560px;max-height:90vh;overflow-y:auto;box-shadow:0 24px 64px rgba(0,0,0,.2)}
+    .modal-title{font-size:20px;font-weight:800;color:#162e48;margin-bottom:20px}
+    .toast{position:fixed;bottom:24px;right:24px;background:#162e48;color:#f3d399;padding:14px 20px;border-radius:10px;font-weight:600;font-size:14px;display:flex;align-items:center;gap:10px;z-index:9999;animation:slideUp .3s ease;box-shadow:0 8px 24px rgba(22,46,72,.3)}
+    .toast.error{background:#c0392b;color:white}
+    @keyframes slideUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+    .page-title{font-size:24px;font-weight:800;color:#162e48;letter-spacing:-.5px}
+    .page-sub{color:#585858;font-size:14px;margin-top:3px}
+    .dist-row{display:grid;grid-template-columns:50px 1fr 70px 20px 100px;gap:8px;align-items:center;padding:8px 12px;background:#f8f8f6;border-radius:8px;margin-bottom:6px}
+    .ai-box{background:linear-gradient(135deg,#f3e5ff,#e8f4ff);border:1.5px solid #ce93d8;border-radius:10px;padding:16px 18px;margin-bottom:16px}
+  </style>
+</head>
+<body>
+<div id="app"></div>
+<script type="module">
+  import{h,render}from'https://esm.sh/preact@10.22.0'
+  import{useState,useEffect,useRef}from'https://esm.sh/preact@10.22.0/hooks'
+  import htm from'https://esm.sh/htm@3.1.1'
+  import{createClient}from'https://esm.sh/@supabase/supabase-js@2.43.1'
+  import JSZip from'https://esm.sh/jszip@3.10.1'
+  const html=htm.bind(h)
+
+  // ════ CONFIG ══════════════════════════════════════════════════════
+  const SUPABASE_URL='https://ziugqluykzyvdwflfenp.supabase.co'
+  const SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InppdWdxbHV5a3p5dmR3ZmxmZW5wIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzUwNTA0OTIsImV4cCI6MjA5MDYyNjQ5Mn0.oavzyEr6rtf_GqmTDn0eV8Rqq14dLZ8Y6BMliOKbbwY'
+  const CLAUDE_PROXY='https://pa-claude-proxy.rafael-parreira-560.workers.dev'
+  const OPERACIONAL_PIN='2026'
+
+  // ── Mapa de iniciais ──────────────────────────────────────────────
+  const INITIALS_MAP={
+    'RP':'Rafael Parreira','CA':'Claudia Alfaiate','LJ':'Lino Joao',
+    'PF':'Patricio Ferreira','RJ':'Rita Jesus','RG':'Rita Gaspar',
+    'JC':'Jessica Cardeira','BM':'Beatriz Morgado','IL':'Ines Lopes',
+    'AF':'Ana Ferreira','MP':'Monica Pires','RT':'Rafaela Teixeira',
+    'JS':'Joao Soares','FFoz':'Figueira da Foz','MG':'Miguel Garrido',
+    'BQ':'Bruna Quiteiro','Outros':'Outros'
+  }
+  const PESSOAS=Object.values(INITIALS_MAP)
+  const CAT_DESPESA=['Salarios','IVA dos salarios','Retencoes/rendas','IVA 23%','Taxa/emolumento','Outro']
+  const CAT_RECEITA=['Honorarios','Emolumentos',"IVA E.A.'s","Lucro E.A.'s","Retencoes E.A.'s",'Outro']
+
+  // ════ PROMPTS IA ══════════════════════════════════════════════════
+  const PROMPT_FATURA=`Es um assistente especializado em leitura de faturas da empresa portuguesa P&A Legal - Sociedade de Solicitadores e Advogados SP Lda.
+
+Analisa o documento e devolve APENAS um objeto JSON com esta estrutura (sem markdown, sem texto adicional):
+{"invoice_number":"FT 2026/453","invoice_date":"2026-03-31","client_name":"Nome do cliente","process_id":null,"fee_amount":700.00,"iva_perc":23,"emoluments_amount":0,"distribution":[{"initials":"AF","pct":45},{"initials":"RG","pct":35},{"initials":"RP","pct":20}]}
+
+REGRAS OBRIGATORIAS:
+- invoice_number: campo "Fatura" no topo (ex: "FT 2026/453")
+- invoice_date: campo "Data" em formato YYYY-MM-DD
+- client_name: nome completo do cliente
+- process_id: numero que aparece apos "ID -" no rodape da fatura (ex: "ID - 1969733805" devolve "1969733805"). Se nao existir devolve null.
+- fee_amount: soma dos valores "Valor sem iva" das linhas com taxa de IVA MAIOR que 0% (honorarios, avencas juridicas, servicos)
+- iva_perc: taxa de IVA dos honorarios (0, 6, 13 ou 23). Se houver multiplas taxas positivas usa a predominante.
+- emoluments_amount: soma dos valores "Valor sem iva" das linhas com IVA = 0% (emolumentos, registos comerciais, impostos, taxas - artigo 16 CIVA)
+- distribution: iniciais e percentagens no RODAPE da fatura. Exemplos de formato: "AF45 RG35 RP20" -> [{"initials":"AF","pct":45},{"initials":"RG","pct":35},{"initials":"RP","pct":20}]. "PF 100" ou "PF" sozinho -> [{"initials":"PF","pct":100}]. "PF100" -> [{"initials":"PF","pct":100}]. Se uma entrada nao tem numero, assume pct:100.
+- Devolve APENAS o JSON. Sem markdown, sem codigo, sem explicacoes.`
+
+  const PROMPT_DESPESA=`Analisa este documento (fatura ou recibo de despesa) e devolve APENAS um objeto JSON (sem markdown):
+{"doc_date":"2026-03-31","description":"descricao breve do servico/produto","total_amount":150.00,"iva_perc":23,"invoice_number":null}
+- doc_date: data do documento em YYYY-MM-DD
+- total_amount: valor TOTAL com IVA incluido
+- iva_perc: taxa de IVA (0, 6, 13 ou 23)
+- invoice_number: numero da fatura se existir, senao null
+- description: descricao curta do servico ou produto`
+
+  const PROMPT_COMPROVATIVO=`Analisa este comprovativo de pagamento (transferencia bancaria, recibo, etc) e devolve APENAS um objeto JSON (sem markdown):
+{"payment_date":"2026-03-31"}
+- payment_date: data em que o pagamento foi efectuado, em formato YYYY-MM-DD`
+
+  // ════ SUPABASE + COLORS ═══════════════════════════════════════════
+  const sb=createClient(SUPABASE_URL,SUPABASE_KEY)
+  const C={navy:'#162e48',navyMid:'#254467',gold:'#f3d399',gray:'#585858',grayLight:'#d1d1d1',grayUltra:'#f5f5f3',green:'#27ae60',red:'#c0392b',purple:'#7b1fa2'}
+
+  // ════ UTILS ═══════════════════════════════════════════════════════
+  const fmt=n=>Number(n||0).toLocaleString('pt-PT',{minimumFractionDigits:2,maximumFractionDigits:2})+'€'
+  const today=()=>new Date().toISOString().split('T')[0]
+  const fmtD=s=>s?new Date(s+'T00:00:00').toLocaleDateString('pt-PT'):'—'
+  const splitIva=(total,perc)=>{const t=parseFloat(total)||0,p=parseFloat(perc)||0;if(!t||!p)return{iva:0,semIva:t};const iva=t*p/(100+p);return{iva,semIva:t-iva}}
+
+  const sanitizePath=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9.\-_]/g,'_').replace(/_+/g,'_').replace(/^_|_$/g,'').substring(0,120)
+
+  const genDisplayName=(dateStr,file)=>{if(!file)return'';const d=dateStr?dateStr.split('-').reverse().join('-'):'';return `${d} ${file.name}`.trim()}
+
+  const uploadFile=async(file,dateStr,companyId,subfolder)=>{
+    const ext=file.name.split('.').pop().toLowerCase()
+    const nameBase=file.name.substring(0,file.name.lastIndexOf('.'))||file.name
+    const safeName=sanitizePath(`${dateStr}_${nameBase}`)
+    const path=`${companyId}/${subfolder}/${Date.now()}_${safeName}.${ext}`
+    const{error}=await sb.storage.from('documentos').upload(path,file)
+    if(error)throw error
+    const{data}=sb.storage.from('documentos').getPublicUrl(path)
+    return{file_url:data.publicUrl,file_name:genDisplayName(dateStr,file)}
+  }
+
+  // ── Claude API ────────────────────────────────────────────────────
+  const fileToBase64=file=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result.split(',')[1]);r.onerror=rej;r.readAsDataURL(file)})
+
+  const callClaude=async(file,systemPrompt)=>{
+    const base64=await fileToBase64(file)
+    const isPdf=file.type==='application/pdf'
+    const msgContent=isPdf
+      ?[{type:'document',source:{type:'base64',media_type:'application/pdf',data:base64}},{type:'text',text:'Extrai os dados.'}]
+      :[{type:'image',source:{type:'base64',media_type:file.type,data:base64}},{type:'text',text:'Extrai os dados.'}]
+    const resp=await fetch(CLAUDE_PROXY,{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({model:'claude-opus-4-5',max_tokens:1000,system:systemPrompt,messages:[{role:'user',content:msgContent}]})
+    })
+    const data=await resp.json()
+    if(data.error)throw new Error(data.error.message)
+    const text=data.content?.[0]?.text||''
+    return JSON.parse(text.replace(/```json|```/g,'').trim())
+  }
+
+  // ── Period + Export ────────────────────────────────────────────────
+  const filterPeriod=(items,field,period,p1,p2)=>{
+    const now=new Date()
+    return items.filter(x=>{
+      if(!x[field])return false
+      const d=new Date(x[field]+'T00:00:00')
+      if(period==='mes')return d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear()
+      if(period==='trim'){const q=Math.floor(now.getMonth()/3);return Math.floor(d.getMonth()/3)===q&&d.getFullYear()===now.getFullYear()}
+      if(period==='ano')return d.getFullYear()===now.getFullYear()
+      if(period==='custom'&&p1&&p2)return d>=new Date(p1+'T00:00:00')&&d<=new Date(p2+'T23:59:59')
+      return true
+    })
+  }
+
+  const exportCSV=(rows,invRows,filename)=>{
+    const h1=['Data Pagamento','Data Fatura','Tipo','Responsavel','Categoria','Descricao','Valor Total','IVA','Valor s/IVA','Estado','Nr Fatura']
+    const lines=[h1.join(';')]
+    rows.forEach(r=>lines.push([fmtD(r.date),fmtD(r.doc_date),r.type,r.person_name||'',r.category||'',(r.description||'').replace(/;/g,','),(r.amount||0).toFixed(2).replace('.',','),(r.iva_amount||0).toFixed(2).replace('.',','),((r.amount||0)-(r.iva_amount||0)).toFixed(2).replace('.',','),r.status||'',r.invoice_number||''].join(';')))
+    if(invRows&&invRows.length){lines.push('');lines.push(['Data Fatura','Cliente','Emitido por','Processo','Honorarios','IVA','Total','Emolumentos','Estado','Data Recebimento'].join(';'));invRows.forEach(i=>lines.push([fmtD(i.invoice_date),i.client_name||'',i.issuer_name||'',i.process_id||'',(i.fee_amount||0).toFixed(2).replace('.',','),(i.iva_amount||0).toFixed(2).replace('.',','),(i.total_amount||0).toFixed(2).replace('.',','),(i.emoluments_amount||0).toFixed(2).replace('.',','),i.status||'',fmtD(i.received_date)].join(';')))}
+    const blob=new Blob(['\uFEFF'+lines.join('\n')],{type:'text/csv;charset=utf-8;'})
+    const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=filename;a.click();URL.revokeObjectURL(url)
+  }
+
+  const exportZIP=async(items,onProgress)=>{
+    const zip=new JSZip();let done=0
+    for(const item of items){
+      if(!item.file_url){done++;continue}
+      try{const res=await fetch(item.file_url);const blob=await res.blob();zip.file(item.file_name||`doc_${item.id}`,blob)}
+      catch(e){console.warn('Skip',e)}
+      done++;if(onProgress)onProgress(Math.round(done/items.length*100))
+    }
+    const content=await zip.generateAsync({type:'blob'})
+    const url=URL.createObjectURL(content);const a=document.createElement('a');a.href=url;a.download='documentos.zip';a.click();URL.revokeObjectURL(url)
+  }
+
+  // ════ LOGIN ═══════════════════════════════════════════════════════
+  function Login({onLogin}){
+    const [em,setEm]=useState(''), [pw,setPw]=useState(''), [loading,setL]=useState(false), [err,setErr]=useState('')
+    async function sub(e){e.preventDefault();setL(true);setErr('');const{data,error}=await sb.auth.signInWithPassword({email:em,password:pw});if(error){setErr('Credenciais invalidas.');setL(false);return};onLogin(data.user);setL(false)}
+    return html`<div style=${{minHeight:'100vh',display:'flex',alignItems:'center',justifyContent:'center',background:C.navy}}>
+      <div style=${{width:400,background:'white',borderRadius:16,padding:'40px 36px',boxShadow:'0 24px 64px rgba(0,0,0,.25)'}}>
+        <div style=${{textAlign:'center',marginBottom:36}}>
+          <div style=${{fontSize:22,fontWeight:800,color:C.navy,letterSpacing:'.5px'}}>P&A LEGAL</div>
+          <div style=${{fontSize:10,color:C.gray,letterSpacing:'2.5px',marginTop:3,fontWeight:700}}>CONTROLO FINANCEIRO</div>
+          <div style=${{width:40,height:2,background:C.gold,margin:'14px auto 0'}}></div>
+        </div>
+        <form onSubmit=${sub}>
+          <div style=${{marginBottom:16}}><label class="form-label">Email</label><input class="form-input" type="email" value=${em} onInput=${e=>setEm(e.target.value)} required /></div>
+          <div style=${{marginBottom:err?12:24}}><label class="form-label">Palavra-passe</label><input class="form-input" type="password" value=${pw} onInput=${e=>setPw(e.target.value)} required /></div>
+          ${err&&html`<p style=${{color:C.red,fontSize:13,marginBottom:14,textAlign:'center'}}>${err}</p>`}
+          <button class="btn-primary" type="submit" disabled=${loading} style=${{width:'100%',padding:'13px',fontSize:15}}>${loading?'A entrar...':'Entrar →'}</button>
+        </form>
+      </div>
+    </div>`
+  }
+
+  // ════ PIN MODAL ═══════════════════════════════════════════════════
+  function PinModal({onSuccess,onCancel}){
+    const [pin,setPin]=useState(''), [err,setErr]=useState(false)
+    function check(){if(pin===OPERACIONAL_PIN){onSuccess()}else{setErr(true);setPin('')}}
+    return html`<div class="modal-overlay"><div class="modal" style=${{maxWidth:360}}>
+      <div class="modal-title">Codigo de Acesso</div>
+      <p style=${{color:C.gray,fontSize:14,marginBottom:20}}>Introduz o codigo para editar este registo.</p>
+      <div style=${{marginBottom:16}}>
+        <label class="form-label">Codigo</label>
+        <input class="form-input" type="password" value=${pin} onInput=${e=>setPin(e.target.value)} onKeyDown=${e=>e.key==='Enter'&&check()} autoFocus />
+        ${err&&html`<p style=${{color:C.red,fontSize:12,marginTop:6}}>Codigo incorrecto.</p>`}
+      </div>
+      <div style=${{display:'flex',gap:12,justifyContent:'flex-end'}}>
+        <button class="btn-secondary" onClick=${onCancel}>Cancelar</button>
+        <button class="btn-primary" onClick=${check}>Confirmar</button>
+      </div>
+    </div></div>`
+  }
+
+  // ════ CONFIRM RECEIPT MODAL ═══════════════════════════════════════
+  function ConfirmReceiptModal({invoice,onConfirm,onCancel}){
+    const [date,setDate]=useState(today())
+    const dist=invoice.distribution||[]
+    const fee=invoice.fee_amount||0, ivaPc=invoice.iva_perc||0, emol=invoice.emoluments_amount||0
+    const txPreview=dist.length>0?dist.map(e=>{const pFee=fee*e.pct/100;const pIva=pFee*ivaPc/100;return{name:e.name||INITIALS_MAP[e.initials]||e.initials,pct:e.pct,total:pFee+pIva}}):[]
+    return html`<div class="modal-overlay"><div class="modal">
+      <div class="modal-title">Confirmar Recebimento</div>
+      <div style=${{background:C.grayUltra,borderRadius:10,padding:'16px 20px',marginBottom:16}}>
+        <div style=${{fontSize:13,color:C.gray,marginBottom:4}}>Cliente</div>
+        <div style=${{fontSize:16,fontWeight:700,color:C.navy}}>${invoice.client_name}</div>
+        ${invoice.process_id&&html`<div style=${{fontSize:12,color:C.gray,marginTop:3}}>Proc. ${invoice.process_id}</div>`}
+        <div style=${{fontSize:22,fontWeight:800,color:C.navy,marginTop:10}}>${fmt((fee+fee*ivaPc/100)+emol)}</div>
+      </div>
+      ${txPreview.length>0&&html`
+        <div style=${{marginBottom:14}}>
+          <div style=${{fontSize:11,fontWeight:700,letterSpacing:'.8px',textTransform:'uppercase',color:C.gray,marginBottom:8}}>Transacoes a criar</div>
+          ${txPreview.map(t=>html`<div key=${t.name} style=${{display:'flex',justifyContent:'space-between',padding:'7px 12px',background:'#f0fff4',borderRadius:7,marginBottom:5}}>
+            <span style=${{fontSize:13,fontWeight:600,color:C.navy}}>${t.name} <span style=${{color:C.gray,fontWeight:400}}>(${t.pct}%)</span></span>
+            <span style=${{fontSize:13,fontWeight:700,color:C.green}}>${fmt(t.total)}</span>
+          </div>`)}
+          ${emol>0&&html`<div style=${{display:'flex',justifyContent:'space-between',padding:'7px 12px',background:'#fff8e1',borderRadius:7,marginBottom:5}}>
+            <span style=${{fontSize:13,fontWeight:600,color:C.navy}}>Emolumentos</span>
+            <span style=${{fontSize:13,fontWeight:700,color:'#f39c12'}}>${fmt(emol)}</span>
+          </div>`}
+        </div>`}
+      <div style=${{marginBottom:20}}>
+        <label class="form-label">Data de recebimento</label>
+        <input class="form-input" type="date" value=${date} onInput=${e=>setDate(e.target.value)} />
+      </div>
+      <div style=${{display:'flex',gap:12,justifyContent:'flex-end'}}>
+        <button class="btn-secondary" onClick=${onCancel}>Cancelar</button>
+        <button class="btn-success" style=${{padding:'10px 20px',fontSize:14}} onClick=${()=>onConfirm(date)}>Confirmar recebimento</button>
+      </div>
+    </div></div>`
+  }
+
+  // ════ EDIT INVOICE MODAL ══════════════════════════════════════════
+  function EditInvModal({invoice,onSaved,onToast,onClose}){
+    const [f,setF]=useState({issuer:invoice.issuer_name||'',client:invoice.client_name||'',process_id:invoice.process_id||'',fee:String(invoice.fee_amount||''),iva_perc:String(invoice.iva_perc||23),date:invoice.invoice_date||today(),emoluments:String(invoice.emoluments_amount||0)})
+    const [saving,setSaving]=useState(false)
+    const set=(k,v)=>setF(p=>({...p,[k]:v}))
+    const fee=parseFloat(f.fee)||0, perc=parseFloat(f.iva_perc)||0, iva=fee*perc/100, tot=fee+iva, emol=parseFloat(f.emoluments)||0
+    async function guardar(){
+      if(!f.client||!f.fee){onToast('Preenche os campos obrigatorios.','error');return}
+      setSaving(true)
+      const{error}=await sb.from('invoices').update({issuer_name:f.issuer,client_name:f.client,process_id:f.process_id||null,fee_amount:fee,iva_amount:iva,iva_perc:perc,total_amount:tot,emoluments_amount:emol,invoice_date:f.date}).eq('id',invoice.id)
+      if(error){onToast('Erro ao guardar.','error');setSaving(false);return}
+      onToast('Fatura actualizada!');onSaved();onClose();setSaving(false)
+    }
+    return html`<div class="modal-overlay"><div class="modal">
+      <div style=${{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:20}}>
+        <div class="modal-title" style=${{marginBottom:0}}>Editar Fatura</div>
+        <button onClick=${onClose} style=${{background:'none',border:'none',cursor:'pointer',fontSize:22,color:C.gray}}>x</button>
+      </div>
+      <div class="form-row" style=${{gridTemplateColumns:'1fr 1fr'}}>
+        <div><label class="form-label">Emitido por</label><select class="form-select" value=${f.issuer} onChange=${e=>set('issuer',e.target.value)}><option value="">—</option>${PESSOAS.map(p=>html`<option key=${p} value=${p}>${p}</option>`)}</select></div>
+        <div><label class="form-label">Cliente *</label><input class="form-input" value=${f.client} onInput=${e=>set('client',e.target.value)} /></div>
+      </div>
+      <div class="form-row" style=${{gridTemplateColumns:'1fr 1fr'}}>
+        <div><label class="form-label">ID Processo</label><input class="form-input" value=${f.process_id} onInput=${e=>set('process_id',e.target.value)} /></div>
+        <div><label class="form-label">Data</label><input class="form-input" type="date" value=${f.date} onInput=${e=>set('date',e.target.value)} /></div>
+      </div>
+      <div class="form-row" style=${{gridTemplateColumns:'1fr 1fr 1fr',marginBottom:0}}>
+        <div><label class="form-label">Honorarios (s/IVA) *</label><input class="form-input" type="number" step="0.01" value=${f.fee} onInput=${e=>set('fee',e.target.value)} /></div>
+        <div><label class="form-label">Taxa IVA</label><select class="form-select" value=${f.iva_perc} onChange=${e=>set('iva_perc',e.target.value)}><option value="0">0%</option><option value="6">6%</option><option value="13">13%</option><option value="23">23%</option></select></div>
+        <div><label class="form-label">Emolumentos (s/IVA)</label><input class="form-input" type="number" step="0.01" value=${f.emoluments} onInput=${e=>set('emoluments',e.target.value)} /></div>
+      </div>
+      ${fee>0&&html`<div style=${{background:C.grayUltra,borderRadius:8,padding:'12px 16px',marginTop:16,display:'flex',gap:20,flexWrap:'wrap'}}>
+        <div><div style=${{fontSize:10,fontWeight:700,letterSpacing:'1px',textTransform:'uppercase',color:C.gray}}>Honorarios</div><div style=${{fontSize:16,fontWeight:700,color:C.navy,marginTop:2}}>${fmt(fee)}</div></div>
+        <div><div style=${{fontSize:10,fontWeight:700,letterSpacing:'1px',textTransform:'uppercase',color:C.gray}}>IVA</div><div style=${{fontSize:16,fontWeight:700,color:C.navyMid,marginTop:2}}>${fmt(iva)}</div></div>
+        ${emol>0&&html`<div><div style=${{fontSize:10,fontWeight:700,letterSpacing:'1px',textTransform:'uppercase',color:C.gray}}>Emolumentos</div><div style=${{fontSize:16,fontWeight:700,color:'#f39c12',marginTop:2}}>${fmt(emol)}</div></div>`}
+        <div style=${{marginLeft:'auto'}}><div style=${{fontSize:10,fontWeight:700,letterSpacing:'1px',textTransform:'uppercase',color:C.gray}}>Total</div><div style=${{fontSize:20,fontWeight:800,color:C.navy,marginTop:2}}>${fmt(tot+emol)}</div></div>
+      </div>`}
+      <div style=${{display:'flex',gap:12,justifyContent:'flex-end',marginTop:20,paddingTop:16,borderTop:'1px solid #f0f0f0'}}>
+        <button class="btn-secondary" onClick=${onClose}>Cancelar</button>
+        <button class="btn-primary" onClick=${guardar} disabled=${saving}>${saving?'A guardar...':'Guardar alteracoes'}</button>
+      </div>
+    </div></div>`
+  }
+
+  // ════ EDIT TX MODAL ═══════════════════════════════════════════════
+  function EditTxModal({tx,onSaved,onToast,onClose}){
+    const [f,setF]=useState({type:tx.type||'Despesa',person:tx.person_name||'',category:tx.category||'',amount:String(tx.amount||''),iva_perc:String(tx.iva_perc||0),date:tx.date||today(),doc_date:tx.doc_date||'',invoice_number:tx.invoice_number||'',description:tx.description||''})
+    const [saving,setSaving]=useState(false)
+    const set=(k,v)=>setF(p=>({...p,[k]:v}))
+    const {iva}=splitIva(f.amount,f.iva_perc)
+    async function guardar(){
+      if(!f.description||!f.amount){onToast('Preenche os campos obrigatorios.','error');return}
+      setSaving(true)
+      const{error}=await sb.from('transactions').update({type:f.type,person_name:f.person,category:f.category,amount:parseFloat(f.amount),iva_amount:iva,iva_perc:parseFloat(f.iva_perc),date:f.date,doc_date:f.doc_date||null,invoice_number:f.invoice_number||null,description:f.description}).eq('id',tx.id)
+      if(error){onToast('Erro ao guardar.','error');setSaving(false);return}
+      onToast('Registo actualizado!');onSaved();onClose();setSaving(false)
+    }
+    return html`<div class="modal-overlay"><div class="modal">
+      <div style=${{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:20}}>
+        <div class="modal-title" style=${{marginBottom:0}}>Editar Registo</div>
+        <button onClick=${onClose} style=${{background:'none',border:'none',cursor:'pointer',fontSize:22,color:C.gray}}>x</button>
+      </div>
+      <div style=${{marginBottom:16}}><label class="form-label">Tipo</label><div style=${{display:'flex',gap:10}}>${['Despesa','Receita'].map(t=>html`<button key=${t} class=${`tipo-btn ${f.type===t?t.toLowerCase():''}`} onClick=${()=>set('type',t)}>${t==='Despesa'?'Despesa':'Receita'}</button>`)}</div></div>
+      <div class="form-row" style=${{gridTemplateColumns:'1fr 1fr'}}>
+        <div><label class="form-label">Responsavel</label><select class="form-select" value=${f.person} onChange=${e=>set('person',e.target.value)}><option value="">—</option>${PESSOAS.map(p=>html`<option key=${p} value=${p}>${p}</option>`)}</select></div>
+        <div><label class="form-label">Categoria</label><select class="form-select" value=${f.category} onChange=${e=>set('category',e.target.value)}><option value="">—</option>${(f.type==='Despesa'?CAT_DESPESA:CAT_RECEITA).map(c=>html`<option key=${c} value=${c}>${c}</option>`)}</select></div>
+      </div>
+      <div class="form-row" style=${{gridTemplateColumns:'1fr 1fr 1fr'}}>
+        <div><label class="form-label">Valor (c/IVA) *</label><input class="form-input" type="number" step="0.01" value=${f.amount} onInput=${e=>set('amount',e.target.value)} /></div>
+        <div><label class="form-label">Taxa IVA</label><select class="form-select" value=${f.iva_perc} onChange=${e=>set('iva_perc',e.target.value)}><option value="0">0%</option><option value="6">6%</option><option value="13">13%</option><option value="23">23%</option></select></div>
+        <div><label class="form-label">Data pagamento</label><input class="form-input" type="date" value=${f.date} onInput=${e=>set('date',e.target.value)} /></div>
+      </div>
+      <div class="form-row" style=${{gridTemplateColumns:'1fr 2fr',marginBottom:0}}>
+        <div><label class="form-label">Nr Fatura</label><input class="form-input" value=${f.invoice_number} onInput=${e=>set('invoice_number',e.target.value)} /></div>
+        <div><label class="form-label">Descricao *</label><input class="form-input" value=${f.description} onInput=${e=>set('description',e.target.value)} /></div>
+      </div>
+      <div style=${{display:'flex',gap:12,justifyContent:'flex-end',marginTop:20,paddingTop:16,borderTop:'1px solid #f0f0f0'}}>
+        <button class="btn-secondary" onClick=${onClose}>Cancelar</button>
+        <button class="btn-primary" onClick=${guardar} disabled=${saving}>${saving?'A guardar...':'Guardar alteracoes'}</button>
+      </div>
+    </div></div>`
+  }
+
+  // ════ UPLOAD FIELD ════════════════════════════════════════════════
+  function UploadField({file,setFile,date,label}){
+    const fRef=useRef(null), [drag,setDrag]=useState(false)
+    return html`<div>
+      <div class=${`drop-zone ${drag?'over':''} ${file?'has-file':''}`}
+        onDragOver=${e=>{e.preventDefault();setDrag(true)}} onDragLeave=${()=>setDrag(false)}
+        onDrop=${e=>{e.preventDefault();setDrag(false);if(e.dataTransfer.files[0])setFile(e.dataTransfer.files[0])}}
+        onClick=${()=>fRef.current?.click()}>
+        ${file
+          ?html`<div><div style=${{fontSize:24,marginBottom:4}}>📎</div><div style=${{fontWeight:700,color:C.navy,fontSize:13}}>${file.name}</div><div style=${{fontSize:11,color:C.gray,marginTop:3}}>Clica para substituir</div></div>`
+          :html`<div><div style=${{fontSize:26,color:C.grayLight,marginBottom:6}}>↑</div><div style=${{fontWeight:600,color:C.navyMid,fontSize:13}}>${label||'Arrasta ou clica'}</div><div style=${{fontSize:11,color:C.gray,marginTop:3}}>PDF, JPG, PNG</div></div>`}
+        <input ref=${fRef} type="file" accept=".pdf,.jpg,.jpeg,.png" style=${{display:'none'}} onChange=${e=>{if(e.target.files[0])setFile(e.target.files[0])}} />
+      </div>
+      ${file&&date&&html`<div style=${{marginTop:8,background:C.navy,borderRadius:7,padding:'8px 12px',color:C.gold,fontSize:11,fontWeight:600,wordBreak:'break-all'}}>${genDisplayName(date,file)}</div>`}
+    </div>`
+  }
+
+  // ════ DISTRIBUTION EDITOR ═════════════════════════════════════════
+  function DistributionEditor({dist,setDist,feeAmount,ivaPerc}){
+    const total=dist.reduce((s,e)=>s+(Number(e.pct)||0),0)
+    const updatePct=(i,v)=>{const d=[...dist];d[i]={...d[i],pct:Number(v)};setDist(d)}
+    return html`<div>
+      <div style=${{fontSize:11,fontWeight:700,letterSpacing:'.8px',textTransform:'uppercase',color:C.gray,marginBottom:8}}>Distribuicao de honorarios</div>
+      ${dist.map((e,i)=>{
+        const pFee=(feeAmount||0)*e.pct/100
+        const pIva=pFee*(ivaPerc||0)/100
+        return html`<div key=${i} class="dist-row">
+          <span style=${{fontWeight:700,color:C.purple,fontSize:12}}>${e.initials||'?'}</span>
+          <span style=${{fontSize:13,color:C.navy,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>${e.name||INITIALS_MAP[e.initials]||e.initials}</span>
+          <input class="form-input" type="number" min="0" max="100" value=${e.pct} onInput=${ev=>updatePct(i,ev.target.value)} style=${{padding:'6px 8px',fontSize:13,textAlign:'center'}} />
+          <span style=${{fontSize:12,color:C.gray}}>%</span>
+          <span style=${{fontSize:13,fontWeight:700,color:C.green,textAlign:'right'}}>${fmt(pFee+pIva)}</span>
+        </div>`
+      })}
+      <div style=${{display:'flex',justifyContent:'space-between',marginTop:6,padding:'6px 12px'}}>
+        <span style=${{fontSize:12,color:total===100?C.green:C.red,fontWeight:700}}>Total: ${total}%${total!==100?' (deve ser 100%)':' ✓'}</span>
+        <span style=${{fontSize:12,color:C.gray}}>Honorarios: ${fmt(feeAmount+feeAmount*(ivaPerc||0)/100)}</span>
+      </div>
+    </div>`
+  }
+
+  // ════ SIDEBAR ═════════════════════════════════════════════════════
+  function Sidebar({view,setView,profile,companies,company,setCompany,onLogout}){
+    const isAdmin=profile?.role==='admin', canInsert=profile?.role!=='contabilidade'
+    return html`<aside style=${{width:240,background:C.navy,display:'flex',flexDirection:'column',flexShrink:0}}>
+      <div style=${{padding:'26px 22px 20px',borderBottom:'1px solid rgba(255,255,255,.07)'}}>
+        <div style=${{color:C.gold,fontSize:18,fontWeight:800,letterSpacing:'.5px'}}>P&A LEGAL</div>
+        <div style=${{color:'rgba(255,255,255,.3)',fontSize:9,letterSpacing:'2px',marginTop:2,fontWeight:700}}>CONTROLO FINANCEIRO</div>
+      </div>
+      ${isAdmin&&companies.length>1&&html`<div style=${{padding:'12px 14px',borderBottom:'1px solid rgba(255,255,255,.07)'}}>
+        <div style=${{fontSize:9,color:'rgba(255,255,255,.3)',letterSpacing:'1.5px',marginBottom:6,fontWeight:700}}>EMPRESA</div>
+        <select class="form-select" value=${company?.id||''} onChange=${e=>setCompany(companies.find(c=>c.id===e.target.value))}
+          style=${{background:'rgba(255,255,255,.06)',color:C.gold,border:'1px solid rgba(255,255,255,.1)',fontSize:13,padding:'7px 10px'}}>
+          ${companies.map(c=>html`<option key=${c.id} value=${c.id}>${c.name}</option>`)}
+        </select>
+      </div>`}
+      <nav style=${{flex:1,paddingTop:12}}>
+        <div class="nav-section">Visao Geral</div>
+        <div class=${`nav-item ${view==='dashboard'?'active':''}`} onClick=${()=>setView('dashboard')}><span style=${{fontSize:15,width:20,textAlign:'center'}}>▦</span>Dashboard</div>
+        <div class="nav-section">Faturas P&A</div>
+        <div class=${`nav-item ${view==='faturas'?'active':''}`} onClick=${()=>setView('faturas')}><span style=${{fontSize:15,width:20,textAlign:'center'}}>🧾</span>Faturas P&A</div>
+        ${canInsert&&html`<div class=${`nav-item ${view==='nova-fatura'?'active':''}`} onClick=${()=>setView('nova-fatura')}><span style=${{fontSize:15,width:20,textAlign:'center'}}>＋</span>Nova Fatura</div>`}
+        <div class="nav-section">Financeiro</div>
+        ${canInsert&&html`<div class=${`nav-item ${view==='novo'?'active':''}`} onClick=${()=>setView('novo')}><span style=${{fontSize:15,width:20,textAlign:'center'}}>＋</span>Novo Registo</div>`}
+        <div class=${`nav-item ${view==='registos'?'active':''}`} onClick=${()=>setView('registos')}><span style=${{fontSize:15,width:20,textAlign:'center'}}>≡</span>Registos</div>
+        <div class=${`nav-item ${view==='documentos'?'active':''}`} onClick=${()=>setView('documentos')}><span style=${{fontSize:15,width:20,textAlign:'center'}}>⊡</span>Documentos</div>
+      </nav>
+      <div style=${{padding:'14px 22px',borderBottom:'1px solid rgba(255,255,255,.07)'}}>
+        <div style=${{color:'rgba(255,255,255,.55)',fontSize:12,fontWeight:600}}>${profile?.full_name||'Utilizador'}</div>
+        <div style=${{color:'rgba(255,255,255,.25)',fontSize:11,marginTop:2,marginBottom:10,textTransform:'capitalize'}}>${profile?.role||''}</div>
+        <button onClick=${onLogout} style=${{background:'none',border:'none',color:'rgba(255,255,255,.3)',fontSize:12,cursor:'pointer',padding:0,fontFamily:'Barlow,sans-serif'}}>Sair →</button>
+      </div>
+    </aside>`
+  }
+
+  // ════ PERIOD BAR ══════════════════════════════════════════════════
+  function PeriodBar({period,setPeriod,p1,setP1,p2,setP2}){
+    return html`<div style=${{display:'flex',gap:8,alignItems:'center',flexWrap:'wrap',marginBottom:20}}>
+      ${[['mes','Este mes'],['trim','Trimestre'],['ano','Este ano'],['tudo','Tudo']].map(([k,l])=>html`<button key=${k} class=${`period-btn ${period===k?'active':''}`} onClick=${()=>setPeriod(k)}>${l}</button>`)}
+      <button class=${`period-btn ${period==='custom'?'active':''}`} onClick=${()=>setPeriod('custom')}>Personalizado</button>
+      ${period==='custom'&&html`
+        <input class="form-input" type="date" value=${p1} onInput=${e=>setP1(e.target.value)} style=${{width:148,padding:'7px 10px',fontSize:13}} />
+        <span style=${{color:C.gray}}>–</span>
+        <input class="form-input" type="date" value=${p2} onInput=${e=>setP2(e.target.value)} style=${{width:148,padding:'7px 10px',fontSize:13}} />`}
+    </div>`
+  }
+
+  // ════ TX TABLE ════════════════════════════════════════════════════
+  function TxTable({rows,loading,onEdit,onDelete}){
+    const hasBtns=!!(onEdit&&onDelete)
+    const cols=hasBtns?'100px 1fr 120px 120px 130px 90px 90px':'100px 1fr 120px 130px 130px 90px'
+    const heads=hasBtns?['Data','Descricao','Responsavel','Categoria','Valor','Estado','']:['Data','Descricao','Responsavel','Categoria','Valor','Estado']
+    if(loading)return html`<div style=${{padding:'40px',textAlign:'center',color:C.gray}}>A carregar...</div>`
+    if(!rows.length)return html`<div style=${{padding:'40px',textAlign:'center',color:C.gray}}>Sem registos.</div>`
+    return html`<div>
+      <div class="th" style=${{gridTemplateColumns:cols}}>
+        ${heads.map(h=>html`<span key=${h} style=${{fontSize:10,fontWeight:700,color:C.gray,letterSpacing:'.9px',textTransform:'uppercase'}}>${h}</span>`)}
+      </div>
+      ${rows.map(t=>html`<div key=${t.id} class="tr" style=${{gridTemplateColumns:cols}}>
+        <div>
+          <div style=${{fontSize:13,color:C.navy,fontWeight:600}}>${fmtD(t.date)}</div>
+          ${t.doc_date&&t.doc_date!==t.date&&html`<div style=${{fontSize:11,color:C.gray}}>Fatura: ${fmtD(t.doc_date)}</div>`}
+        </div>
+        <div>
+          <div style=${{fontSize:14,fontWeight:600,color:C.navy,marginBottom:3}}>${t.description||'—'}</div>
+          <span class=${`badge badge-${(t.type||'').toLowerCase()}`}>${t.type}</span>
+        </div>
+        <span style=${{fontSize:13,color:C.gray}}>${t.person_name||'—'}</span>
+        <span style=${{fontSize:13,color:C.gray}}>${t.category||'—'}</span>
+        <div>
+          <div style=${{fontSize:14,fontWeight:700,color:t.type==='Receita'?C.green:C.red}}>${t.type==='Despesa'?'-':'+'}${fmt(t.amount)}</div>
+          ${t.iva_amount>0&&html`<div style=${{fontSize:11,color:C.gray}}>IVA: ${fmt(t.iva_amount)}</div>`}
+        </div>
+        <span class=${`badge badge-${(t.status||'pendente').toLowerCase()}`}>${t.status||'Pendente'}</span>
+        ${hasBtns&&html`<div style=${{display:'flex',gap:5}}><button class="btn-edit" onClick=${()=>onEdit(t)}>✎</button><button class="btn-danger" onClick=${()=>onDelete(t)}>✕</button></div>`}
+      </div>`)}
+    </div>`
+  }
+
+  // ════ DASHBOARD ═══════════════════════════════════════════════════
+  function Dashboard({transactions,invoices,loading,company}){
+    const [period,setPeriod]=useState('mes'), [p1,setP1]=useState(''), [p2,setP2]=useState('')
+    const mTx=filterPeriod(transactions,'date',period,p1,p2)
+    const mInv=filterPeriod(invoices,'invoice_date',period,p1,p2)
+    const faturado=mInv.reduce((s,i)=>s+(i.total_amount||0)+(i.emoluments_amount||0),0)
+    const porRec=mInv.filter(i=>i.status==='Emitida').reduce((s,i)=>s+(i.total_amount||0)+(i.emoluments_amount||0),0)
+    const receita=mTx.filter(t=>t.type==='Receita').reduce((s,t)=>s+(t.amount||0),0)
+    const despesas=mTx.filter(t=>t.type==='Despesa').reduce((s,t)=>s+(t.amount||0),0)
+    const ebitda=receita>0?(((receita-despesas)/receita)*100).toFixed(1):'0'
+    const pendentes=invoices.filter(i=>i.status==='Emitida').slice(0,5)
+    const sorted=[...mTx].sort((a,b)=>new Date(b.date||0)-new Date(a.date||0))
+    return html`<div>
+      <div style=${{marginBottom:20}}><h1 class="page-title">Dashboard</h1><p class="page-sub">${company?.name||''}</p></div>
+      <${PeriodBar} period=${period} setPeriod=${setPeriod} p1=${p1} setP1=${setP1} p2=${p2} setP2=${setP2} />
+      <div style=${{display:'grid',gridTemplateColumns:'repeat(4,1fr)',gap:14,marginBottom:24}}>
+        ${[{label:'Faturado',value:fmt(faturado),sub:`${mInv.length} faturas`,dark:true},{label:'Por receber',value:fmt(porRec),sub:`${pendentes.length} pendentes`,accent:C.purple},{label:'Receita efectiva',value:fmt(receita),sub:`EBITDA ${ebitda}%`},{label:'Despesas',value:fmt(despesas),sub:`${mTx.filter(t=>t.type==='Despesa').length} registos`}].map(k=>html`
+          <div key=${k.label} class=${`kpi ${k.dark?'dark':''}`} style=${k.accent?{borderLeft:`4px solid ${k.accent}`}:{}}>
+            <div style=${{fontSize:10,fontWeight:700,letterSpacing:'1px',textTransform:'uppercase',color:k.dark?'rgba(255,255,255,.4)':C.gray,marginBottom:10}}>${k.label}</div>
+            <div style=${{fontSize:22,fontWeight:800,letterSpacing:'-.5px',color:k.dark?C.gold:k.accent||C.navy}}>${k.value}</div>
+            <div style=${{fontSize:12,marginTop:5,fontWeight:500,color:k.dark?'rgba(255,255,255,.35)':C.gray}}>${k.sub}</div>
+          </div>`)}
+      </div>
+      ${pendentes.length>0&&html`<div style=${{background:'white',borderRadius:12,border:'1px solid #ebebeb',marginBottom:20}}>
+        <div style=${{padding:'15px 22px',borderBottom:'1px solid #f0f0f0',display:'flex',justifyContent:'space-between'}}>
+          <span style=${{fontWeight:700,color:C.navy,fontSize:15}}>Faturas por receber</span>
+          <span style=${{fontSize:13,color:C.gray}}>${pendentes.length} pendentes</span>
+        </div>
+        ${pendentes.map(i=>html`<div key=${i.id} style=${{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'12px 22px',borderBottom:'1px solid #f8f8f6'}}>
+          <div>
+            <div style=${{fontSize:14,fontWeight:600,color:C.navy}}>${i.client_name}</div>
+            <div style=${{fontSize:12,color:C.gray,marginTop:2}}>${fmtD(i.invoice_date)} · ${i.issuer_name||'—'}</div>
+          </div>
+          <div style=${{fontWeight:800,color:C.purple,fontSize:15}}>${fmt((i.total_amount||0)+(i.emoluments_amount||0))}</div>
+        </div>`)}
+      </div>`}
+      <div style=${{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:8}}>
+        <span style=${{fontWeight:700,color:C.navy,fontSize:15}}>Movimentos do periodo</span>
+        <button class="btn-secondary" style=${{fontSize:12,padding:'6px 14px'}} onClick=${()=>exportCSV(mTx,mInv,`PA-Legal-${period}.csv`)}>Exportar CSV</button>
+      </div>
+      <div style=${{background:'white',borderRadius:12,border:'1px solid #ebebeb'}}><${TxTable} rows=${sorted.slice(0,15)} loading=${loading} /></div>
+    </div>`
+  }
+
+  // ════ FATURAS P&A ═════════════════════════════════════════════════
+  function FaturasPA({invoices,loading,onMarcarRecebida,profile,setView,onEdit,onDelete}){
+    const [filter,setFilter]=useState('Todas')
+    const canControl=['admin','contabilidade'].includes(profile?.role)
+    const canEdit=profile?.role==='admin'
+    const list=[...(filter==='Todas'?invoices:invoices.filter(i=>i.status===filter))].sort((a,b)=>new Date(b.invoice_date||0)-new Date(a.invoice_date||0))
+    const cols='90px 1fr 110px 100px 90px 100px 80px '+(canEdit?'160px':'110px')
+    return html`<div>
+      <div style=${{display:'flex',justifyContent:'space-between',alignItems:'flex-start',marginBottom:26}}>
+        <div><h1 class="page-title">Faturas P&A</h1><p class="page-sub">${list.length} faturas · ${filter}</p></div>
+        ${profile?.role!=='contabilidade'&&html`<button class="btn-primary" onClick=${()=>setView('nova-fatura')}>+ Nova fatura</button>`}
+      </div>
+      <div style=${{display:'flex',gap:8,marginBottom:16}}>${['Todas','Emitida','Recebida'].map(f=>html`<button key=${f} class=${`filter-pill ${filter===f?'active':''}`} onClick=${()=>setFilter(f)}>${f}</button>`)}</div>
+      <div style=${{background:'white',borderRadius:12,border:'1px solid #ebebeb'}}>
+        ${loading?html`<div style=${{padding:'40px',textAlign:'center',color:C.gray}}>A carregar...</div>`:
+          !list.length?html`<div style=${{padding:'40px',textAlign:'center',color:C.gray}}>Sem faturas.</div>`:html`<div>
+          <div class="th" style=${{gridTemplateColumns:cols}}>
+            ${['Data','Cliente / Processo','Emitido por','Honorarios','IVA','Total','Emol.','Estado'].map(h=>html`<span key=${h} style=${{fontSize:10,fontWeight:700,color:C.gray,letterSpacing:'.9px',textTransform:'uppercase'}}>${h}</span>`)}
+          </div>
+          ${list.map(inv=>html`<div key=${inv.id} class="tr" style=${{gridTemplateColumns:cols}}>
+            <span style=${{fontSize:13,color:C.gray}}>${fmtD(inv.invoice_date)}</span>
+            <div>
+              <div style=${{fontSize:13,fontWeight:600,color:C.navy}}>${inv.client_name||'—'}</div>
+              ${inv.process_id&&html`<div style=${{fontSize:11,color:C.gray,marginTop:2}}>Proc. ${inv.process_id}</div>`}
+              ${(inv.distribution||[]).length>1&&html`<div style=${{fontSize:11,color:C.purple,marginTop:2}}>${(inv.distribution||[]).map(e=>`${e.initials||''}${e.pct}%`).join(' ')}</div>`}
+              ${inv.received_date&&html`<div style=${{fontSize:11,color:C.green,marginTop:2}}>Recebido ${fmtD(inv.received_date)}</div>`}
+            </div>
+            <span style=${{fontSize:12,color:C.gray}}>${inv.issuer_name||'—'}</span>
+            <span style=${{fontSize:13,fontWeight:600,color:C.navy}}>${fmt(inv.fee_amount)}</span>
+            <span style=${{fontSize:12,color:C.gray}}>${fmt(inv.iva_amount)}</span>
+            <span style=${{fontSize:13,fontWeight:700,color:C.navy}}>${fmt(inv.total_amount)}</span>
+            <span style=${{fontSize:12,color:'#f39c12',fontWeight:600}}>${inv.emoluments_amount>0?fmt(inv.emoluments_amount):'—'}</span>
+            <div style=${{display:'flex',alignItems:'center',gap:4,flexWrap:'wrap'}}>
+              <span class=${`badge badge-${(inv.status||'emitida').toLowerCase()}`}>${inv.status||'Emitida'}</span>
+              ${inv.status==='Emitida'&&canControl&&html`<button class="btn-success" onClick=${()=>onMarcarRecebida(inv)}>✓</button>`}
+              ${canEdit&&html`<button class="btn-edit" onClick=${()=>onEdit(inv)}>✎</button><button class="btn-danger" onClick=${()=>onDelete(inv)}>✕</button>`}
+            </div>
+          </div>`)}
+        </div>`}
+      </div>
+    </div>`
+  }
+
+  // ════ NOVA FATURA ═════════════════════════════════════════════════
+  function NovaFatura({company,profile,onSaved,onToast}){
+    const INV0={client:'',process_id:'',fee:'',iva_perc:'23',date:today(),invoice_number:''}
+    const [f,setF]=useState({...INV0})
+    const [file,setFile]=useState(null)
+    const [dist,setDist]=useState([])
+    const [emoluments,setEmoluments]=useState(0)
+    const [saving,setSaving]=useState(false)
+    const [reading,setReading]=useState(false)
+    const set=(k,v)=>setF(p=>({...p,[k]:v}))
+    const fee=parseFloat(f.fee)||0, perc=parseFloat(f.iva_perc)||0, iva=fee*perc/100, tot=fee+iva
+    const distOk=dist.length===0||dist.reduce((s,e)=>s+(Number(e.pct)||0),0)===100
+    const issuerName=dist.length===1?(dist[0].name||INITIALS_MAP[dist[0].initials]||dist[0].initials):dist.length>1?'varios':'—'
+
+    async function lerFatura(){
+      if(!file){onToast('Faz upload da fatura primeiro.','error');return}
+      setReading(true)
+      try{
+        const result=await callClaude(file,PROMPT_FATURA)
+        setF(p=>({...p,
+          client:result.client_name||p.client,
+          process_id:result.process_id||p.process_id||'',
+          fee:String(result.fee_amount||p.fee),
+          iva_perc:String(result.iva_perc||p.iva_perc),
+          date:result.invoice_date||p.date,
+          invoice_number:result.invoice_number||p.invoice_number||''
+        }))
+        setEmoluments(result.emoluments_amount||0)
+        if(result.distribution&&result.distribution.length>0){
+          setDist(result.distribution.map(e=>({...e,name:INITIALS_MAP[e.initials]||e.initials})))
+        }
+        onToast('Fatura lida com sucesso!')
+      }catch(e){console.error(e);onToast('Erro ao ler fatura. Verifica a consola.','error')}
+      setReading(false)
+    }
+
+    async function guardar(){
+      if(!f.client||!f.fee){onToast('Cliente e honorarios sao obrigatorios.','error');return}
+      if(!distOk){onToast('A distribuicao deve somar 100%.','error');return}
+      setSaving(true)
+      try{
+        let file_url=null, file_name=null
+        if(file){const r=await uploadFile(file,f.date,company.id,'faturas');file_url=r.file_url;file_name=r.file_name}
+        const distToSave=dist.length>0?dist:[{initials:'',name:issuerName,pct:100}]
+        const firstPerson=distToSave[0]?.name||''
+        const{error}=await sb.from('invoices').insert({company_id:company.id,issuer_name:firstPerson,client_name:f.client,process_id:f.process_id||null,fee_amount:fee,iva_amount:iva,iva_perc:perc,total_amount:tot,emoluments_amount:emoluments,invoice_date:f.date,invoice_number:f.invoice_number||null,status:'Emitida',distribution:distToSave,file_url,file_name,created_by:profile.id})
+        if(error)throw error
+        onToast('Fatura registada!');setF({...INV0});setFile(null);setDist([]);setEmoluments(0);onSaved()
+      }catch(e){console.error(e);onToast('Erro ao guardar.','error')}
+      setSaving(false)
+    }
+
+    return html`<div style=${{maxWidth:720}}>
+      <div style=${{marginBottom:26}}><h1 class="page-title">Nova Fatura</h1><p class="page-sub">Regista uma fatura emitida</p></div>
+      <div style=${{background:'white',borderRadius:12,border:'1px solid #ebebeb',padding:'28px 30px'}}>
+
+        <div style=${{marginBottom:16}}>
+          <label class="form-label">Fatura (PDF ou imagem)</label>
+          <${UploadField} file=${file} setFile=${setFile} date=${f.date} />
+          ${file&&html`<div style=${{marginTop:10}}>
+            <button class="btn-ai" onClick=${lerFatura} disabled=${reading}>
+              ${reading?'A ler...':'✨ Ler fatura automaticamente'}
+            </button>
+          </div>`}
+        </div>
+
+        ${(reading)&&html`<div class="ai-box" style=${{marginBottom:16}}>
+          <div style=${{fontSize:13,color:C.purple,fontWeight:600}}>A analisar o documento...</div>
+        </div>`}
+
+        <div class="form-row" style=${{gridTemplateColumns:'1fr 1fr'}}>
+          <div><label class="form-label">Cliente *</label><input class="form-input" placeholder="Nome do cliente" value=${f.client} onInput=${e=>set('client',e.target.value)} /></div>
+          <div><label class="form-label">Nr Fatura</label><input class="form-input" placeholder="FT 2026/..." value=${f.invoice_number} onInput=${e=>set('invoice_number',e.target.value)} /></div>
+        </div>
+        <div class="form-row" style=${{gridTemplateColumns:'1fr 1fr'}}>
+          <div><label class="form-label">ID Processo (Monday)</label><input class="form-input" placeholder="Ex: 1969733805" value=${f.process_id} onInput=${e=>set('process_id',e.target.value)} /></div>
+          <div><label class="form-label">Data da fatura</label><input class="form-input" type="date" value=${f.date} onInput=${e=>set('date',e.target.value)} /></div>
+        </div>
+        <div class="form-row" style=${{gridTemplateColumns:'1fr 1fr 1fr'}}>
+          <div><label class="form-label">Honorarios (s/IVA) *</label><input class="form-input" type="number" step="0.01" value=${f.fee} onInput=${e=>set('fee',e.target.value)} /></div>
+          <div><label class="form-label">Taxa IVA</label><select class="form-select" value=${f.iva_perc} onChange=${e=>set('iva_perc',e.target.value)}><option value="0">0%</option><option value="6">6%</option><option value="13">13%</option><option value="23">23%</option></select></div>
+          <div><label class="form-label">Emolumentos (s/IVA)</label><input class="form-input" type="number" step="0.01" value=${emoluments} onInput=${e=>setEmoluments(parseFloat(e.target.value)||0)} /></div>
+        </div>
+
+        ${fee>0&&html`<div style=${{background:'#f8f8f6',borderRadius:8,padding:'14px 18px',marginBottom:16,display:'flex',gap:20,flexWrap:'wrap'}}>
+          <div><div style=${{fontSize:10,fontWeight:700,letterSpacing:'1px',textTransform:'uppercase',color:C.gray}}>Honorarios</div><div style=${{fontSize:18,fontWeight:800,color:C.navy,marginTop:3}}>${fmt(fee)}</div></div>
+          <div><div style=${{fontSize:10,fontWeight:700,letterSpacing:'1px',textTransform:'uppercase',color:C.gray}}>IVA ${f.iva_perc}%</div><div style=${{fontSize:18,fontWeight:800,color:C.navyMid,marginTop:3}}>${fmt(iva)}</div></div>
+          ${emoluments>0&&html`<div><div style=${{fontSize:10,fontWeight:700,letterSpacing:'1px',textTransform:'uppercase',color:C.gray}}>Emolumentos</div><div style=${{fontSize:18,fontWeight:800,color:'#f39c12',marginTop:3}}>${fmt(emoluments)}</div></div>`}
+          <div style=${{marginLeft:'auto'}}><div style=${{fontSize:10,fontWeight:700,letterSpacing:'1px',textTransform:'uppercase',color:C.gray}}>Total</div><div style=${{fontSize:24,fontWeight:800,color:C.navy,marginTop:3}}>${fmt(tot+emoluments)}</div></div>
+        </div>`}
+
+        ${dist.length>0&&html`<div style=${{marginBottom:16}}>
+          <${DistributionEditor} dist=${dist} setDist=${setDist} feeAmount=${fee} ivaPerc=${perc} />
+        </div>`}
+
+        <div style=${{display:'flex',gap:12,justifyContent:'flex-end',paddingTop:8,borderTop:'1px solid #f0f0f0'}}>
+          <button class="btn-secondary" onClick=${()=>{setF({...INV0});setFile(null);setDist([]);setEmoluments(0)}}>Limpar</button>
+          <button class="btn-primary" onClick=${guardar} disabled=${saving||!distOk}>${saving?'A guardar...':'Guardar fatura →'}</button>
+        </div>
+      </div>
+    </div>`
+  }
+
+  // ════ NOVO REGISTO ════════════════════════════════════════════════
+  function NovoRegisto({company,profile,onSaved,onToast}){
+    const TX0={type:'Despesa',person:'',category:'',amount:'',iva_perc:'0',date:today(),doc_date:'',invoice_number:'',description:''}
+    const [f,setF]=useState({...TX0})
+    const [file,setFile]=useState(null)
+    const [proofFile,setProofFile]=useState(null)
+    const [saving,setSaving]=useState(false)
+    const [reading,setReading]=useState(false)
+    const [readingProof,setReadingProof]=useState(false)
+    const set=(k,v)=>setF(p=>({...p,[k]:v}))
+    const {iva,semIva}=splitIva(f.amount,f.iva_perc)
+
+    async function lerDespesa(){
+      if(!file){onToast('Faz upload do documento primeiro.','error');return}
+      setReading(true)
+      try{
+        const result=await callClaude(file,PROMPT_DESPESA)
+        setF(p=>({...p,
+          amount:String(result.total_amount||p.amount),
+          iva_perc:String(result.iva_perc||p.iva_perc),
+          doc_date:result.doc_date||p.doc_date,
+          invoice_number:result.invoice_number||p.invoice_number||'',
+          description:result.description||p.description
+        }))
+        onToast('Documento lido!')
+      }catch(e){console.error(e);onToast('Erro ao ler documento.','error')}
+      setReading(false)
+    }
+
+    async function lerComprovativo(){
+      if(!proofFile){onToast('Faz upload do comprovativo primeiro.','error');return}
+      setReadingProof(true)
+      try{
+        const result=await callClaude(proofFile,PROMPT_COMPROVATIVO)
+        if(result.payment_date)set('date',result.payment_date)
+        onToast('Data de pagamento preenchida!')
+      }catch(e){console.error(e);onToast('Erro ao ler comprovativo.','error')}
+      setReadingProof(false)
+    }
+
+    async function guardar(){
+      if(!f.description||!f.amount||!f.date){onToast('Descricao, valor e data de pagamento sao obrigatorios.','error');return}
+      setSaving(true)
+      try{
+        let file_url=null, file_name=null, proof_url=null, proof_name=null
+        if(file){const r=await uploadFile(file,f.doc_date||f.date,company.id,'docs');file_url=r.file_url;file_name=r.file_name}
+        if(proofFile){const r=await uploadFile(proofFile,f.date,company.id,'comprovativos');proof_url=r.file_url;proof_name=r.file_name}
+        const{error}=await sb.from('transactions').insert({company_id:company.id,type:f.type,person_name:f.person||null,category:f.category||null,amount:parseFloat(f.amount),iva_amount:iva,iva_perc:parseFloat(f.iva_perc),date:f.date,doc_date:f.doc_date||null,invoice_number:f.invoice_number||null,description:f.description,file_url,file_name,payment_proof_url:proof_url,payment_proof_name:proof_name,status:'Pendente',created_by:profile.id})
+        if(error)throw error
+        onToast('Registo guardado!');setF({...TX0});setFile(null);setProofFile(null);onSaved()
+      }catch(e){console.error(e);onToast('Erro ao guardar.','error')}
+      setSaving(false)
+    }
+
+    return html`<div style=${{maxWidth:720}}>
+      <div style=${{marginBottom:26}}><h1 class="page-title">Novo Registo</h1><p class="page-sub">Despesa ou receita manual</p></div>
+      <div style=${{background:'white',borderRadius:12,border:'1px solid #ebebeb',padding:'28px 30px'}}>
+        <div style=${{marginBottom:16}}><label class="form-label">Tipo</label><div style=${{display:'flex',gap:10}}>${['Despesa','Receita'].map(t=>html`<button key=${t} class=${`tipo-btn ${f.type===t?t.toLowerCase():''}`} onClick=${()=>set('type',t)}>${t}</button>`)}</div></div>
+        <div class="form-row" style=${{gridTemplateColumns:'1fr 1fr'}}>
+          <div><label class="form-label">Responsavel</label><select class="form-select" value=${f.person} onChange=${e=>set('person',e.target.value)}><option value="">—</option>${PESSOAS.map(p=>html`<option key=${p} value=${p}>${p}</option>`)}</select></div>
+          <div><label class="form-label">Categoria</label><select class="form-select" value=${f.category} onChange=${e=>set('category',e.target.value)}><option value="">—</option>${(f.type==='Despesa'?CAT_DESPESA:CAT_RECEITA).map(c=>html`<option key=${c} value=${c}>${c}</option>`)}</select></div>
+        </div>
+        <div class="form-row" style=${{gridTemplateColumns:'1fr 1fr 1fr'}}>
+          <div><label class="form-label">Valor (c/IVA) *</label><input class="form-input" type="number" step="0.01" value=${f.amount} onInput=${e=>set('amount',e.target.value)} /></div>
+          <div><label class="form-label">Taxa IVA</label><select class="form-select" value=${f.iva_perc} onChange=${e=>set('iva_perc',e.target.value)}><option value="0">0%</option><option value="6">6%</option><option value="13">13%</option><option value="23">23%</option></select></div>
+          <div><label class="form-label">Nr Fatura</label><input class="form-input" value=${f.invoice_number} onInput=${e=>set('invoice_number',e.target.value)} /></div>
+        </div>
+        <div class="form-row" style=${{gridTemplateColumns:'1fr 1fr'}}>
+          <div><label class="form-label">Data da fatura</label><input class="form-input" type="date" value=${f.doc_date} onInput=${e=>set('doc_date',e.target.value)} /></div>
+          <div><label class="form-label">Data de pagamento *</label><input class="form-input" type="date" value=${f.date} onInput=${e=>set('date',e.target.value)} /></div>
+        </div>
+        <div style=${{marginBottom:16}}><label class="form-label">Descricao *</label><input class="form-input" placeholder="Ex: Aluguer escritorio marco 2026" value=${f.description} onInput=${e=>set('description',e.target.value)} /></div>
+
+        <div class="form-row" style=${{gridTemplateColumns:'1fr 1fr',marginBottom:20}}>
+          <div>
+            <label class="form-label">Documento / Fatura</label>
+            <${UploadField} file=${file} setFile=${setFile} date=${f.doc_date||f.date} label="Fatura ou recibo" />
+            ${file&&html`<button class="btn-ai" style=${{marginTop:8}} onClick=${lerDespesa} disabled=${reading}>${reading?'A ler...':'✨ Ler documento'}</button>`}
+          </div>
+          <div>
+            <label class="form-label">Comprovativo de pagamento</label>
+            <${UploadField} file=${proofFile} setFile=${setProofFile} date=${f.date} label="Comprovativo" />
+            ${proofFile&&html`<button class="btn-ai" style=${{marginTop:8}} onClick=${lerComprovativo} disabled=${readingProof}>${readingProof?'A ler...':'✨ Ler data de pagamento'}</button>`}
+          </div>
+        </div>
+
+        <div style=${{display:'flex',gap:12,justifyContent:'flex-end',paddingTop:8,borderTop:'1px solid #f0f0f0'}}>
+          <button class="btn-secondary" onClick=${()=>{setF({...TX0});setFile(null);setProofFile(null)}}>Limpar</button>
+          <button class="btn-primary" onClick=${guardar} disabled=${saving}>${saving?'A guardar...':'Guardar →'}</button>
+        </div>
+      </div>
+    </div>`
+  }
+
+  // ════ REGISTOS ════════════════════════════════════════════════════
+  function Registos({transactions,loading,profile,onEdit,onDelete}){
+    const [ft,setFt]=useState('Todos'), [fp,setFp]=useState(''), [fc,setFc]=useState(''), [s,setS]=useState('')
+    const [period,setPeriod]=useState('mes'), [p1,setP1]=useState(''), [p2,setP2]=useState('')
+    const canEdit=profile?.role==='admin'||profile?.role==='operacional'
+    const pp=[...new Set(transactions.map(t=>t.person_name).filter(Boolean))].sort()
+    const cats=[...new Set(transactions.map(t=>t.category).filter(Boolean))].sort()
+    const list=filterPeriod(transactions,'date',period,p1,p2)
+      .filter(t=>(ft==='Todos'||t.type===ft)&&(!fp||t.person_name===fp)&&(!fc||t.category===fc)&&(!s||t.description?.toLowerCase().includes(s.toLowerCase())))
+      .sort((a,b)=>new Date(b.date||0)-new Date(a.date||0))
+    const totalR=list.filter(t=>t.type==='Receita').reduce((s,t)=>s+(t.amount||0),0)
+    const totalD=list.filter(t=>t.type==='Despesa').reduce((s,t)=>s+(t.amount||0),0)
+    return html`<div>
+      <div style=${{display:'flex',justifyContent:'space-between',alignItems:'flex-start',marginBottom:20}}>
+        <div><h1 class="page-title">Registos</h1><p class="page-sub">${list.length} movimentos</p></div>
+        <button class="btn-secondary" style=${{fontSize:12,padding:'8px 16px'}} onClick=${()=>exportCSV(list,[],`registos-${period}.csv`)}>Exportar CSV</button>
+      </div>
+      <${PeriodBar} period=${period} setPeriod=${setPeriod} p1=${p1} setP1=${setP1} p2=${p2} setP2=${setP2} />
+      <div style=${{display:'flex',gap:8,marginBottom:12,flexWrap:'wrap',alignItems:'center'}}>
+        ${['Todos','Receita','Despesa'].map(f=>html`<button key=${f} class=${`filter-pill ${ft===f?'active':''}`} onClick=${()=>setFt(f)}>${f}</button>`)}
+        <select class="form-select" value=${fp} onChange=${e=>setFp(e.target.value)} style=${{width:'auto',padding:'6px 12px',fontSize:13}}><option value="">Todos responsaveis</option>${pp.map(p=>html`<option key=${p} value=${p}>${p}</option>`)}</select>
+        <select class="form-select" value=${fc} onChange=${e=>setFc(e.target.value)} style=${{width:'auto',padding:'6px 12px',fontSize:13}}><option value="">Todas categorias</option>${cats.map(c=>html`<option key=${c} value=${c}>${c}</option>`)}</select>
+        <input class="form-input" placeholder="Pesquisar..." value=${s} onInput=${e=>setS(e.target.value)} style=${{marginLeft:'auto',width:180,padding:'7px 12px',fontSize:13}} />
+      </div>
+      <div style=${{display:'flex',gap:12,marginBottom:16}}>
+        <div style=${{background:'#e8f5e9',borderRadius:8,padding:'10px 16px',fontSize:13,fontWeight:700,color:C.green}}>Receita: ${fmt(totalR)}</div>
+        <div style=${{background:'#fce4ec',borderRadius:8,padding:'10px 16px',fontSize:13,fontWeight:700,color:C.red}}>Despesa: ${fmt(totalD)}</div>
+        <div style=${{background:C.navy,borderRadius:8,padding:'10px 16px',fontSize:13,fontWeight:700,color:C.gold}}>Saldo: ${fmt(totalR-totalD)}</div>
+      </div>
+      <div style=${{background:'white',borderRadius:12,border:'1px solid #ebebeb'}}><${TxTable} rows=${list} loading=${loading} onEdit=${canEdit?onEdit:null} onDelete=${canEdit?onDelete:null} /></div>
+    </div>`
+  }
+
+  // ════ DOCUMENTOS ══════════════════════════════════════════════════
+  function Documentos({transactions,invoices}){
+    const [period,setPeriod]=useState('mes'), [p1,setP1]=useState(''), [p2,setP2]=useState('')
+    const [zipping,setZipping]=useState(false), [pct,setPct]=useState(0)
+    const mTx=filterPeriod(transactions,'date',period,p1,p2)
+    const mInv=filterPeriod(invoices,'invoice_date',period,p1,p2)
+    const all=[
+      ...mInv.filter(i=>i.file_url).map(i=>({id:'i'+i.id,file_url:i.file_url,file_name:i.file_name,_type:'Fatura',_date:i.invoice_date,_person:i.issuer_name,_amt:(i.total_amount||0)+(i.emoluments_amount||0)})),
+      ...mTx.filter(t=>t.file_url).map(t=>({id:'t'+t.id,file_url:t.file_url,file_name:t.file_name,_type:t.type,_date:t.date,_person:t.person_name,_amt:t.amount})),
+      ...mTx.filter(t=>t.payment_proof_url).map(t=>({id:'p'+t.id,file_url:t.payment_proof_url,file_name:t.payment_proof_name,_type:'Comprovativo',_date:t.date,_person:t.person_name,_amt:t.amount})),
+    ].sort((a,b)=>new Date(b._date||0)-new Date(a._date||0))
+    async function doZip(){setZipping(true);try{await exportZIP(all,setPct)}catch(e){console.error(e)};setZipping(false);setPct(0)}
+    return html`<div>
+      <div style=${{display:'flex',justifyContent:'space-between',alignItems:'flex-start',marginBottom:20}}>
+        <div><h1 class="page-title">Documentos</h1><p class="page-sub">${all.length} ficheiros no periodo</p></div>
+        <button class="btn-primary" onClick=${doZip} disabled=${zipping||!all.length}>${zipping?`A preparar... ${pct}%`:'Exportar ZIP'}</button>
+      </div>
+      <${PeriodBar} period=${period} setPeriod=${setPeriod} p1=${p1} setP1=${setP1} p2=${p2} setP2=${setP2} />
+      <div style=${{background:'white',borderRadius:12,border:'1px solid #ebebeb'}}>
+        ${!all.length?html`<div style=${{padding:'40px',textAlign:'center',color:C.gray}}>Sem documentos neste periodo.</div>`:
+          all.map(d=>html`<div key=${d.id} style=${{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'13px 22px',borderBottom:'1px solid #f5f5f3'}}>
+            <div style=${{display:'flex',alignItems:'center',gap:14}}>
+              <div style=${{width:36,height:36,background:d._type==='Fatura'?'#ede7f6':d._type==='Comprovativo'?'#e8f5e9':'#fce4ec',borderRadius:8,display:'flex',alignItems:'center',justifyContent:'center',fontSize:16}}>
+                ${d._type==='Fatura'?'🧾':d._type==='Comprovativo'?'✓':'📄'}
+              </div>
+              <div>
+                <div style=${{fontSize:13,fontWeight:600,color:C.navy}}>${d.file_name||'Documento'}</div>
+                <div style=${{fontSize:11,color:C.gray,marginTop:2}}>${fmtD(d._date)} · ${d._person||'—'} · ${fmt(d._amt)} · <span class=${`badge badge-${d._type.toLowerCase()}`}>${d._type}</span></div>
+              </div>
+            </div>
+            <a href=${d.file_url} target="_blank" rel="noopener"><button class="btn-secondary" style=${{fontSize:12,padding:'6px 14px'}}>Abrir</button></a>
+          </div>`)}
+      </div>
+    </div>`
+  }
+
+  // ════ APP ROOT ════════════════════════════════════════════════════
+  function App(){
+    const [user,setUser]=useState(null), [profile,setProfile]=useState(null)
+    const [companies,setCompanies]=useState([]), [company,setCompany]=useState(null)
+    const [transactions,setTx]=useState([]), [invoices,setInv]=useState([])
+    const [view,setView]=useState('dashboard'), [loading,setLoading]=useState(true)
+    const [toast,setToast]=useState(null), [authReady,setAuthReady]=useState(false)
+    const [receiptInv,setReceiptInv]=useState(null)
+    const [editInv,setEditInv]=useState(null)
+    const [editTx,setEditTx]=useState(null)
+    const [pinAction,setPinAction]=useState(null)
+
+    const showToast=(msg,type='success')=>{setToast({msg,type});setTimeout(()=>setToast(null),3500)}
+
+    useEffect(()=>{
+      sb.auth.getSession().then(({data:{session}})=>{setUser(session?.user??null);setAuthReady(true)})
+      const{data:{subscription}}=sb.auth.onAuthStateChange((_,s)=>setUser(s?.user??null))
+      return()=>subscription.unsubscribe()
+    },[])
+
+    useEffect(()=>{
+      if(!user){setProfile(null);setCompanies([]);setCompany(null);return}
+      sb.from('profiles').select('*').eq('id',user.id).single().then(({data:p})=>{
+        setProfile(p)
+        sb.from('companies').select('*').order('name').then(({data:c})=>{
+          setCompanies(c||[])
+          setCompany((c||[]).find(x=>x.id===p?.company_id)??(c||[])[0]??null)
+        })
+      })
+    },[user])
+
+    useEffect(()=>{if(company){loadTx();loadInv()}},[company])
+
+    const loadTx=async()=>{setLoading(true);const{data}=await sb.from('transactions').select('*').eq('company_id',company.id).order('date',{ascending:false}).limit(500);setTx(data||[]);setLoading(false)}
+    const loadInv=async()=>{const{data}=await sb.from('invoices').select('*').eq('company_id',company.id).order('invoice_date',{ascending:false}).limit(500);setInv(data||[])}
+
+    async function confirmReceipt(date){
+      const inv=receiptInv; setReceiptInv(null)
+      const{error:e1}=await sb.from('invoices').update({status:'Recebida',received_date:date}).eq('id',inv.id)
+      if(e1){showToast('Erro ao actualizar fatura.','error');return}
+      const dist=inv.distribution||[]
+      const fee=inv.fee_amount||0, ivaPc=inv.iva_perc||0, emol=inv.emoluments_amount||0
+      const txs=[]
+      if(dist.length>0){
+        dist.forEach(e=>{
+          const pFee=fee*e.pct/100
+          const pIva=pFee*ivaPc/100
+          txs.push({company_id:company.id,type:'Receita',person_name:e.name||INITIALS_MAP[e.initials]||e.initials,category:'Honorarios',amount:pFee+pIva,iva_amount:pIva,iva_perc:ivaPc,date,description:`Recebimento — ${inv.client_name}${inv.process_id?` (proc. ${inv.process_id})`:''}`,file_url:inv.file_url||null,file_name:inv.file_name||null,status:'Recebido',created_by:profile.id})
+        })
+      }else{
+        txs.push({company_id:company.id,type:'Receita',person_name:inv.issuer_name,category:'Honorarios',amount:inv.total_amount,iva_amount:inv.iva_amount,iva_perc:ivaPc,date,description:`Recebimento — ${inv.client_name}${inv.process_id?` (proc. ${inv.process_id})`:''}`,file_url:inv.file_url||null,file_name:inv.file_name||null,status:'Recebido',created_by:profile.id})
+      }
+      if(emol>0){
+        txs.push({company_id:company.id,type:'Receita',person_name:'Escritorio',category:'Emolumentos',amount:emol,iva_amount:0,iva_perc:0,date,description:`Emolumentos — ${inv.client_name}${inv.process_id?` (proc. ${inv.process_id})`:''}`,file_url:inv.file_url||null,file_name:inv.file_name||null,status:'Recebido',created_by:profile.id})
+      }
+      const{error:e2}=await sb.from('transactions').insert(txs)
+      if(e2){showToast('Fatura marcada mas erro ao criar receitas.','error');return}
+      showToast(`Recebimento registado — ${txs.length} transaccoes criadas`);loadInv();loadTx()
+    }
+
+    async function deleteInv(inv){
+      if(!window.confirm(`Eliminar fatura de ${inv.client_name} (${fmt(inv.total_amount)})?`))return
+      const{error}=await sb.from('invoices').delete().eq('id',inv.id)
+      if(error){showToast('Erro ao eliminar.','error');return}
+      showToast('Fatura eliminada.');loadInv()
+    }
+
+    async function doDeleteTx(tx){
+      if(!window.confirm(`Eliminar registo "${tx.description}"?`))return
+      const{error}=await sb.from('transactions').delete().eq('id',tx.id)
+      if(error){showToast('Erro ao eliminar.','error');return}
+      showToast('Registo eliminado.');loadTx()
+    }
+
+    function handleEditTx(tx){if(profile?.role==='operacional'){setPinAction({type:'editTx',data:tx})}else{setEditTx(tx)}}
+    function handleDeleteTx(tx){if(profile?.role==='operacional'){setPinAction({type:'deleteTx',data:tx})}else{doDeleteTx(tx)}}
+    async function onPinSuccess(){const a=pinAction;setPinAction(null);if(a.type==='editTx')setEditTx(a.data);if(a.type==='deleteTx')doDeleteTx(a.data)}
+
+    if(!authReady)return html`<div style=${{minHeight:'100vh',display:'flex',alignItems:'center',justifyContent:'center',background:C.navy,color:C.gold,fontFamily:'Barlow,sans-serif',fontSize:15}}>A carregar...</div>`
+    if(!user)return html`<${Login} onLogin=${setUser} />`
+
+    return html`<div style=${{display:'flex',height:'100vh',overflow:'hidden',fontFamily:'Barlow,sans-serif'}}>
+      <${Sidebar} view=${view} setView=${setView} profile=${profile} companies=${companies} company=${company} setCompany=${setCompany}
+        onLogout=${async()=>{await sb.auth.signOut();setUser(null);setProfile(null)}} />
+      <main style=${{flex:1,overflow:'auto',padding:'32px 36px',background:'#f5f5f3'}}>
+        ${view==='dashboard'   &&html`<${Dashboard}   transactions=${transactions} invoices=${invoices} loading=${loading} company=${company} />`}
+        ${view==='faturas'     &&html`<${FaturasPA}   invoices=${invoices} loading=${loading} onMarcarRecebida=${setReceiptInv} profile=${profile} setView=${setView} onEdit=${setEditInv} onDelete=${deleteInv} />`}
+        ${view==='nova-fatura' &&html`<${NovaFatura}  company=${company} profile=${profile} onSaved=${()=>{loadInv();setView('faturas')}} onToast=${showToast} />`}
+        ${view==='novo'        &&html`<${NovoRegisto} company=${company} profile=${profile} onSaved=${loadTx} onToast=${showToast} />`}
+        ${view==='registos'    &&html`<${Registos}    transactions=${transactions} loading=${loading} profile=${profile} onEdit=${handleEditTx} onDelete=${handleDeleteTx} />`}
+        ${view==='documentos'  &&html`<${Documentos}  transactions=${transactions} invoices=${invoices} />`}
+      </main>
+      ${receiptInv&&html`<${ConfirmReceiptModal} invoice=${receiptInv} onConfirm=${confirmReceipt} onCancel=${()=>setReceiptInv(null)} />`}
+      ${editInv&&html`<${EditInvModal} invoice=${editInv} onSaved=${loadInv} onToast=${showToast} onClose=${()=>setEditInv(null)} />`}
+      ${editTx&&html`<${EditTxModal} tx=${editTx} onSaved=${loadTx} onToast=${showToast} onClose=${()=>setEditTx(null)} />`}
+      ${pinAction&&html`<${PinModal} onSuccess=${onPinSuccess} onCancel=${()=>setPinAction(null)} />`}
+      ${toast&&html`<div class=${`toast ${toast.type==='error'?'error':''}`}><span>${toast.type==='success'?'✓':'✕'}</span>${toast.msg}</div>`}
+    </div>`
+  }
+
+  render(html`<${App} />`,document.getElementById('app'))
+</script>
+</body>
+</html>
